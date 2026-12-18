@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>DAR AL ARQAM SCHOOL ERP</title>
+  <meta name="theme-color" content="#13795B">
+  <meta name="application-name" content="DAR AL ARQAM SCHOOL ERP">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DAR ARQAM ERP">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0F1A2E; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    #daaSplash {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      background: linear-gradient(145deg, #0B1324 0%, #10213B 55%, #0F4B3B 100%);
+      color: #F8FAFC; text-align: center; padding: 24px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #daaSplash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-ring {
+      width: 118px; height: 118px; border-radius: 50%;
+      background: #fff; border: 3px solid #C8B878;
+      display: flex; align-items: center; justify-content: center; padding: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35), 0 0 0 8px rgba(19, 121, 91, 0.18);
+    }
+    .splash-ring img { width: 100%; height: 100%; object-fit: contain; }
+    .splash-title { font-size: 21px; font-weight: 800; letter-spacing: 0.04em; color: #FFFFFF; }
+    .splash-sub { font-size: 12.5px; color: #CBD5E1; letter-spacing: 0.08em; text-transform: uppercase; }
+    .splash-bar { width: 180px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; margin-top: 4px; }
+    .splash-bar > span { display: block; height: 100%; width: 42%; background: linear-gradient(90deg, #1DA47C, #C8B878); border-radius: 999px; animation: slide 1.15s infinite ease-in-out; }
+    @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(320%); } }
+    #erpFrame { width: 100%; height: 100%; border: 0; display: block; background: #F8FAFC; }
+    #installBtn {
+      position: fixed; bottom: 18px; right: 18px; z-index: 10000;
+      display: none; align-items: center; gap: 8px;
+      background: #13795B; color: #fff; border: 1px solid #C8B878;
+      border-radius: 999px; padding: 10px 16px; font-size: 13px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 8px 24px rgba(15, 26, 46, 0.35);
+    }
+    #offlineMsg {
+      display: none; position: fixed; inset: 0; z-index: 10001;
+      background: #0F1A2E; color: #F8FAFC; align-items: center; justify-content: center;
+      flex-direction: column; gap: 12px; padding: 24px; text-align: center;
+    }
+    #offlineMsg button { background: #13795B; color: #fff; border: 0; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="daaSplash">
+    <div class="splash-ring"><img src="./icons/icon-192.png" alt="Dar Al Arqam Logo"></div>
+    <div class="splash-title">DAR AL ARQAM SCHOOL ERP</div>
+    <div class="splash-sub">Bypass, Aurangabad &bull; Loading Live Portal...</div>
+    <div class="splash-bar"><span></span></div>
+  </div>
+
+  <div id="offlineMsg">
+    <img src="./icons/icon-192.png" width="72" height="72" alt="Logo" style="border-radius:16px;">
+    <h2>Internet Connection Required</h2>
+    <p style="max-width:360px;color:#CBD5E1;font-size:14px;">For security, live school records (students, fees, salaries, and authentication) are not stored offline. Please reconnect to continue.</p>
+    <button onclick="location.reload()">Retry</button>
+  </div>
+
+  <!-- Replace the URL below with your live Google Apps Script /exec deployment URL -->
+  <iframe id="erpFrame" src="https://script.google.com/macros/s/AKfycbzV-2jUK9OTsWel0_XnuNnv_nTNWyOBjmKjEgQ5WkHDdD5TUyj-n5CX-TU3O7uL_JHG/exec" allow="clipboard-read; clipboard-write; camera; microphone" allowfullscreen></iframe>
+
+  <button id="installBtn">Install DAR ARQAM ERP</button>
+
+  <script>
+    // Register static-shell Service Worker (NO sensitive data caching)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      });
+    }
+
+    // Smooth splash dismissal once ERP loads
+    var frame = document.getElementById('erpFrame');
+    var splash = document.getElementById('daaSplash');
+    function hideSplash() { splash.classList.add('hide'); }
+    frame.addEventListener('load', function() { setTimeout(hideSplash, 450); });
+    setTimeout(hideSplash, 3200);
+
+    // Offline notice (no fake offline school records)
+    function syncNet() {
+      document.getElementById('offlineMsg').style.display = navigator.onLine ? 'none' : 'flex';
+    }
+    window.addEventListener('online', syncNet);
+    window.addEventListener('offline', syncNet);
+    syncNet();
+
+    // Windows Chrome / Edge Install App prompt
+    var deferredPrompt = null;
+    var installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-flex';
+    });
+    installBtn.addEventListener('click', function() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(function() {
+        deferredPrompt = null;
+        installBtn.style.display = 'none';
+      });
+    });
+    window.addEventListener('appinstalled', function() {
+      installBtn.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
