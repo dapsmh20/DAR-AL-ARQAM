@@ -1,11 +1,11 @@
 /*
- * Service Worker — DAR AL ARQAM SCHOOL ERP (App Shell Only)
+ * Service Worker — DAR AL ARQAM SCHOOL ERP (App Shell Only — v3)
  * SECURITY POLICY:
  *   - Caches ONLY static launcher shell files (HTML/manifest/icons).
  *   - NEVER caches Google Apps Script responses, student records, fees,
  *     salaries, attendance, authentication tokens, or any API calls.
  */
-var CACHE_NAME = 'daa-erp-shell-v2';
+var CACHE_NAME = 'daa-erp-shell-v3-mobile-fix';
 var SHELL_ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,8 @@ var SHELL_ASSETS = [
   './icons/favicon-32.png',
   './icons/apple-touch-icon-180.png',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/icon-512-maskable.png'
 ];
 
 self.addEventListener('install', function(event) {
@@ -41,12 +42,12 @@ self.addEventListener('fetch', function(event) {
   if (req.method !== 'GET') return;
 
   var url = new URL(req.url);
-  // NEVER intercept or cache cross-origin traffic (Google Apps Script, Sheets, APIs, Auth, Fonts)
+  // NEVER intercept or cache cross-origin traffic (Cloudflare Worker, Google Apps Script, APIs, Auth)
   if (url.origin !== self.location.origin) {
     return;
   }
 
-  // Only serve same-origin static shell files with network-first fallback to cached shell
+  // Network-first for same-origin static shell files
   event.respondWith(
     fetch(req).then(function(res) {
       if (res && res.status === 200 && res.type === 'basic') {

@@ -29,30 +29,25 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
       background: linear-gradient(145deg, #0B1324 0%, #10213B 55%, #0F4B3B 100%);
       color: #F8FAFC; text-align: center; padding: 24px;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
     }
     #daaSplash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
     .splash-ring {
-      width: 118px; height: 118px; border-radius: 50%;
+      width: 112px; height: 112px; border-radius: 50%;
       background: #fff; border: 3px solid #C8B878;
       display: flex; align-items: center; justify-content: center; padding: 10px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35), 0 0 0 8px rgba(19, 121, 91, 0.18);
     }
     .splash-ring img { width: 100%; height: 100%; object-fit: contain; }
-    .splash-title { font-size: 21px; font-weight: 800; letter-spacing: 0.04em; color: #FFFFFF; }
-    .splash-sub { font-size: 12.5px; color: #CBD5E1; letter-spacing: 0.08em; text-transform: uppercase; }
+    .splash-title { font-size: 20px; font-weight: 800; letter-spacing: 0.04em; color: #FFFFFF; }
+    .splash-sub { font-size: 12.5px; color: #CBD5E1; letter-spacing: 0.06em; text-transform: uppercase; }
     .splash-bar { width: 180px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; margin-top: 4px; }
     .splash-bar > span { display: block; height: 100%; width: 42%; background: linear-gradient(90deg, #1DA47C, #C8B878); border-radius: 999px; animation: slide 1.15s infinite ease-in-out; }
     @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(320%); } }
     #erpFrame {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      border: 0;
-      display: block;
-      background: #F8FAFC;
+      position: fixed; inset: 0;
+      width: 100%; height: 100%; height: 100dvh;
+      border: 0; display: block; background: #F8FAFC;
     }
     #installBtn {
       position: fixed; bottom: 18px; right: 18px; z-index: 10000;
@@ -84,30 +79,50 @@
     <button onclick="location.reload()">Retry</button>
   </div>
 
-  <iframe id="erpFrame" src="https://script.google.com/macros/s/AKfycbzV-2jUK9OTsWel0_XnuNnv_nTNWyOBjmKjEgQ5WkHDdD5TUyj-n5CX-TU3O7uL_JHG/exec" allow="clipboard-read; clipboard-write; camera; microphone" allowfullscreen></iframe>
+  <iframe id="erpFrame" src="about:blank" allow="clipboard-read; clipboard-write; camera; microphone" allowfullscreen></iframe>
 
   <button id="installBtn">Install DAR ARQAM ERP</button>
 
   <script>
+    var ERP_URL = 'https://dar-al-arqam-erp.daps5914.workers.dev/';
+
+    // Register static-shell Service Worker (NO sensitive data caching)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
         navigator.serviceWorker.register('./sw.js').catch(function() {});
       });
     }
 
+    var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth <= 768;
     var frame = document.getElementById('erpFrame');
     var splash = document.getElementById('daaSplash');
     function hideSplash() { splash.classList.add('hide'); }
-    frame.addEventListener('load', function() { setTimeout(hideSplash, 450); });
-    setTimeout(hideSplash, 3200);
 
     function syncNet() {
-      document.getElementById('offlineMsg').style.display = navigator.onLine ? 'none' : 'flex';
+      var online = navigator.onLine;
+      document.getElementById('offlineMsg').style.display = online ? 'none' : 'flex';
+      if (online) {
+        if (isMobile) {
+          // On mobile, redirect directly so Android/iOS applies true 100% mobile viewport (no tiny nested iframe)
+          window.location.replace(ERP_URL);
+        } else if (frame.src === 'about:blank' || !frame.src) {
+          frame.src = ERP_URL;
+        }
+      }
     }
+
+    frame.addEventListener('load', function() {
+      if (frame.src && frame.src !== 'about:blank') {
+        setTimeout(hideSplash, 400);
+      }
+    });
+    setTimeout(hideSplash, 3200);
+
     window.addEventListener('online', syncNet);
     window.addEventListener('offline', syncNet);
     syncNet();
 
+    // Windows Chrome / Edge Install App prompt
     var deferredPrompt = null;
     var installBtn = document.getElementById('installBtn');
     window.addEventListener('beforeinstallprompt', function(e) {
