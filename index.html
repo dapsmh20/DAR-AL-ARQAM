@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <title>DAR AL ARQAM SCHOOL ERP</title>
   <meta name="theme-color" content="#13795B">
   <meta name="application-name" content="DAR AL ARQAM SCHOOL ERP">
@@ -15,7 +15,15 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #0F1A2E; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #0F1A2E;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
     #daaSplash {
       position: fixed; inset: 0; z-index: 9999;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
@@ -36,7 +44,16 @@
     .splash-bar { width: 180px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; margin-top: 4px; }
     .splash-bar > span { display: block; height: 100%; width: 42%; background: linear-gradient(90deg, #1DA47C, #C8B878); border-radius: 999px; animation: slide 1.15s infinite ease-in-out; }
     @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(320%); } }
-    #erpFrame { width: 100%; height: 100%; border: 0; display: block; background: #F8FAFC; }
+    #erpFrame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      border: 0;
+      display: block;
+      background: #F8FAFC;
+    }
     #installBtn {
       position: fixed; bottom: 18px; right: 18px; z-index: 10000;
       display: none; align-items: center; gap: 8px;
@@ -67,27 +84,23 @@
     <button onclick="location.reload()">Retry</button>
   </div>
 
-  <!-- Replace the URL below with your live Google Apps Script /exec deployment URL -->
   <iframe id="erpFrame" src="https://script.google.com/macros/s/AKfycbzV-2jUK9OTsWel0_XnuNnv_nTNWyOBjmKjEgQ5WkHDdD5TUyj-n5CX-TU3O7uL_JHG/exec" allow="clipboard-read; clipboard-write; camera; microphone" allowfullscreen></iframe>
 
   <button id="installBtn">Install DAR ARQAM ERP</button>
 
   <script>
-    // Register static-shell Service Worker (NO sensitive data caching)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
         navigator.serviceWorker.register('./sw.js').catch(function() {});
       });
     }
 
-    // Smooth splash dismissal once ERP loads
     var frame = document.getElementById('erpFrame');
     var splash = document.getElementById('daaSplash');
     function hideSplash() { splash.classList.add('hide'); }
     frame.addEventListener('load', function() { setTimeout(hideSplash, 450); });
     setTimeout(hideSplash, 3200);
 
-    // Offline notice (no fake offline school records)
     function syncNet() {
       document.getElementById('offlineMsg').style.display = navigator.onLine ? 'none' : 'flex';
     }
@@ -95,7 +108,6 @@
     window.addEventListener('offline', syncNet);
     syncNet();
 
-    // Windows Chrome / Edge Install App prompt
     var deferredPrompt = null;
     var installBtn = document.getElementById('installBtn');
     window.addEventListener('beforeinstallprompt', function(e) {
